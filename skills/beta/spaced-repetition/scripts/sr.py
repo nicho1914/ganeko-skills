@@ -16,17 +16,23 @@ import json, os, re, subprocess, sys, unicodedata
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+if sys.platform == "win32":  # Windows defaults to the ANSI code page: JSON in and out stays UTF-8
+    for s in (sys.stdin, sys.stdout, sys.stderr):
+        s.reconfigure(encoding="utf-8")
 VENV = Path.home() / ".cache/spaced-repetition/venv"
+VENV_PY = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 try:
     from fsrs import Card, Rating, Scheduler
 except ImportError:
     if Path(sys.prefix).resolve() == VENV.resolve():
         sys.exit(f"fsrs is broken in {VENV}; delete that folder and run again")
-    py = VENV / "bin/python"
+    py = VENV_PY
     if subprocess.run([str(py), "-c", "import fsrs"], capture_output=True).returncode if py.exists() else True:
         print("first run: installing fsrs", file=sys.stderr)
         subprocess.run([sys.executable, "-m", "venv", str(VENV)], check=True)
         subprocess.run([str(py), "-m", "pip", "install", "-q", "fsrs==6.3.4"], check=True, stdout=sys.stderr)
+    if os.name == "nt":  # execv does not replace the process on Windows: the shell would return before the child ends
+        sys.exit(subprocess.run([str(py), *sys.argv]).returncode)
     os.execv(py, [str(py), *sys.argv])
 
 SESSION = 2     # cards per session

@@ -16,7 +16,7 @@ class T(unittest.TestCase):
 
     def sr(self, *args, data=None, ok=True):
         env = {**os.environ, "SPACED_REPETITION_HOME": self.tmp.name, "SR_TODAY": str(D0 + timedelta(self.day))}
-        p = subprocess.run([sys.executable, str(SR), *args], input=json.dumps(data), text=True, capture_output=True, env=env)
+        p = subprocess.run([sys.executable, str(SR), *args], input=json.dumps(data), text=True, encoding="utf-8", capture_output=True, env=env)
         self.assertEqual(p.returncode == 0, ok, p.stderr)
         return (p.stdout if args[0] == "list" else json.loads(p.stdout)) if ok else p.stderr
 
@@ -68,7 +68,7 @@ class T(unittest.TestCase):
     def test_interleaves_topics(self):
         cards = {"a": {"topic": "x"}, "b": {"topic": "x"}, "c": {"topic": "y"}}
         code = "import json,sys; sys.path.insert(0, sys.argv[1]); import sr; print(json.dumps(sr.interleave('abc', json.loads(sys.argv[2]))))"
-        py = Path.home() / ".cache/spaced-repetition/venv/bin/python"
+        py = Path.home() / ".cache/spaced-repetition/venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
         out = subprocess.run([str(py), "-c", code, str(SR.parent), json.dumps(cards)], text=True, capture_output=True, check=True).stdout
         self.assertEqual(json.loads(out), ["a", "c", "b"])
 

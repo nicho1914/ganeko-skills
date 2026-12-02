@@ -7,7 +7,7 @@ argument-hint: "[add <topic> | list | <topic>]"
 
 Keep what the user has learned alive: **spaced repetition** decides *when* a card comes back, **active recall** is *how* it is reviewed. A **card** holds one concept and its points; you write a fresh question for it at every review.
 
-`scripts/sr.py`, next to this file, owns the cards, the queue, the limits and every date. Report its output as given. Run it without arguments for its usage; send JSON through a quoted heredoc (`<<'EOF'`). Speak the user's language.
+`scripts/sr.py`, next to this file (run it with `python3`, or `python` on Windows), owns the cards, the queue, the limits and every date. Report its output as given. Run it without arguments for its usage; send JSON through a quoted heredoc (`<<'EOF'`). Speak the user's language.
 
 | Argument | Do |
 |---|---|
